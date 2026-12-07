@@ -1,7 +1,7 @@
 {
   "name": "shioru-website",
   "private": true,
-  "version": "2.2.0",
+  "version": "2.2.2",
   "type": "module",
   "scripts": {
     "dev": "firebase --config firebase/firebase.json emulators:exec --ui \"bunx --bun vite\"",
