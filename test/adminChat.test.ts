@@ -35,12 +35,13 @@ describe("admin chat with Firebase data", () => {
     const guild = renderToStaticMarkup(
       createElement(ChatEditor, { data, onSave, scope: "guild" }),
     );
-    expect(global).toContain("global instruction");
+    // AI controls are hidden until a recent enabled bot status is received.
+    expect(global).not.toContain("global instruction");
     expect(global).toContain("empty mention reply");
     expect(guild).not.toContain("global instruction");
     expect(guild).not.toContain("empty mention reply");
   });
-  it("shows a server AI switch and respects a saved opt-out", () => {
+  it("hides the server AI switch while its status is unknown", () => {
     const enabled = renderToStaticMarkup(
       createElement(ChatEditor, { data: {}, onSave, scope: "guild" }),
     );
@@ -54,9 +55,8 @@ describe("admin chat with Firebase data", () => {
     const global = renderToStaticMarkup(
       createElement(ChatEditor, { data: {}, onSave, scope: "global" }),
     );
-    expect(enabled).toMatch(/role="switch"[^>]*checked/);
-    expect(disabled).toContain('role="switch"');
-    expect(disabled).not.toMatch(/role="switch"[^>]*checked/);
+    expect(enabled).not.toContain('role="switch"');
+    expect(disabled).not.toContain('role="switch"');
     expect(global).not.toContain('role="switch"');
   });
 });

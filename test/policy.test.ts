@@ -23,7 +23,7 @@ describe("policy documents", () => {
       expect(html).toContain("<thead>");
       expect(html).toContain("<tbody>");
       expect(html).toContain("overflow-x-auto");
-      expect(html).toContain("Azure AI Model Serving");
+      expect(html).toContain("Firebase");
     });
   }
   it("does not render an empty dialog while closed", () => {

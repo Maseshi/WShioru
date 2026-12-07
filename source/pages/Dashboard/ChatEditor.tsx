@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { getDatabase, onValue, ref } from "firebase/database";
+import { useState } from "react";
+import { useAiEnabled } from "../../hooks/useAiEnabled";
 import { useTranslation } from "react-i18next";
 import {
   ChatBubbleLeftRightIcon,
@@ -82,20 +82,7 @@ export default function ChatEditor({
   scope = "global",
 }: ChatEditorProps) {
   const { t } = useTranslation();
-  const [aiEnabled, setAiEnabled] = useState(false);
-  useEffect(() => {
-    let features: { aiEnabled?: unknown; updatedAt?: unknown } | null = null;
-    const refresh = () => {
-      const updatedAt = features?.updatedAt;
-      setAiEnabled(features?.aiEnabled === true && typeof updatedAt === "number" && Number.isFinite(updatedAt) && updatedAt <= Date.now() + 30000 && Date.now() - updatedAt < 180000);
-    };
-    const unsubscribe = onValue(ref(getDatabase(), "information/features"),
-      (snapshot) => { features = snapshot.val(); refresh(); },
-      () => { features = null; refresh(); },
-    );
-    const timer = setInterval(refresh, 30000);
-    return () => { unsubscribe(); clearInterval(timer); };
-  }, []);
+  const aiEnabled = useAiEnabled();
   const [chat, setChat] = useState(() => normalizeChat(data));
   const [alternatives, setAlternatives] = useState<string[]>(
     () => normalizeChat(data).alternatives,
@@ -108,6 +95,7 @@ export default function ChatEditor({
   const [saving, setSaving] = useState(false);
   const [invalid, setInvalid] = useState(false);
   const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
+  const busy = saving || editIndex !== null;
 
   const startEdit = (index: number) => {
     const item = chat.conversations[index];
@@ -162,11 +150,7 @@ export default function ChatEditor({
           {t("chatEditor.howTitle", "How chat works")}
         </h2>
         <p className="text-base-content/70 mt-2 text-sm leading-relaxed">
-          {t(
-            scope === "guild"
-              ? aiEnabled ? "chatEditor.guildHow" : "chatEditor.guildHowNoAi"
-              : aiEnabled ? "chatEditor.globalHow" : "chatEditor.globalHowNoAi",
-          )}
+          {t(chatDescriptionKey(scope, aiEnabled))}
         </p>
         <p className="text-base-content/50 mt-2 text-xs leading-relaxed">
           {t("chatEditor.matchHelp")}
@@ -190,7 +174,7 @@ export default function ChatEditor({
             role="switch"
             className="toggle toggle-primary"
             checked={chat.aiEnabled !== false}
-            disabled={saving || editIndex !== null || deleteIndex !== null}
+            disabled={aiControlsDisabled(busy, deleteIndex)}
             aria-label={t("chatEditor.aiTitle", "AI responses")}
             onChange={(event) =>
               void persist({ ...chat, aiEnabled: event.target.checked })
@@ -213,7 +197,7 @@ export default function ChatEditor({
         <button
           type="button"
           className="btn btn-primary btn-sm"
-          disabled={saving || editIndex !== null}
+          disabled={busy}
           onClick={() => startEdit(-1)}
         >
           + {t("dashboard.addConversation", "Add conversation")}
@@ -393,13 +377,13 @@ export default function ChatEditor({
                       <span className="font-medium">
                         {t("dashboard.prompts", "Prompts")}:
                       </span>{" "}
-                      {item.prompts.join(", ") || "—"}
+                      {formatPhrases(item.prompts)}
                     </p>
                     <p>
                       <span className="font-medium">
                         {t("dashboard.replies", "Replies")}:
                       </span>{" "}
-                      {item.replies.join(", ") || "—"}
+                      {formatPhrases(item.replies)}
                     </p>
                     {item.script && (
                       <p className="text-base-content/50 font-mono text-xs">
@@ -411,7 +395,7 @@ export default function ChatEditor({
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm min-h-10"
-                      disabled={saving || editIndex !== null}
+                      disabled={busy}
                       onClick={() => startEdit(index)}
                     >
                       <PencilSquareIcon className="size-4" aria-hidden="true" />
@@ -420,7 +404,7 @@ export default function ChatEditor({
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm text-error min-h-10"
-                      disabled={saving || editIndex !== null}
+                      disabled={busy}
                       onClick={() => setDeleteIndex(index)}
                     >
                       <TrashIcon className="size-4" aria-hidden="true" />
@@ -491,26 +475,28 @@ export default function ChatEditor({
                 + {t("chatEditor.addEmptyReply")}
               </button>
             </fieldset>
-            {aiEnabled && <label className="flex flex-col gap-2">
-              <span className="text-sm font-medium">
-                {t("admin.systemPrompt", "System prompt")}
-              </span>
-              <textarea
-                className="textarea textarea-bordered w-full"
-                rows={5}
-                value={system}
-                disabled={saving}
-                onChange={(e) => setSystem(e.target.value)}
-              />
-              <span className="text-base-content/50 text-xs">
-                {t("chatEditor.systemHelp")}
-              </span>
-            </label>}
+            {aiEnabled && (
+              <label className="flex flex-col gap-2">
+                <span className="text-sm font-medium">
+                  {t("admin.systemPrompt", "System prompt")}
+                </span>
+                <textarea
+                  className="textarea textarea-bordered w-full"
+                  rows={5}
+                  value={system}
+                  disabled={saving}
+                  onChange={(e) => setSystem(e.target.value)}
+                />
+                <span className="text-base-content/50 text-xs">
+                  {t("chatEditor.systemHelp")}
+                </span>
+              </label>
+            )}
             <div>
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
-                disabled={saving || editIndex !== null}
+                disabled={busy}
                 onClick={() =>
                   void persist({
                     ...chat,
@@ -547,4 +533,18 @@ export default function ChatEditor({
       />
     </div>
   );
+}
+
+function chatDescriptionKey(scope: "global" | "guild", aiEnabled: boolean) {
+  if (scope === "guild")
+    return aiEnabled ? "chatEditor.guildHow" : "chatEditor.guildHowNoAi";
+  return aiEnabled ? "chatEditor.globalHow" : "chatEditor.globalHowNoAi";
+}
+
+function formatPhrases(values: string[]) {
+  return values.join(", ") || "—";
+}
+
+function aiControlsDisabled(busy: boolean, deleteIndex: number | null) {
+  return busy || deleteIndex !== null;
 }
