@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import PolicyLinks from "@/components/Policy/Links";
+import CookieSettingsButton from "@/components/Cookies/SettingsButton";
 import { Trans, useTranslation } from "react-i18next";
 
 import { DiscordIcon } from "@/components/Icons/Discord";
@@ -49,15 +51,8 @@ export default function Footer() {
         </nav>
         <nav>
           <span className="footer-title">{t("legal")}</span>
-          <Link className="link link-hover" to="/terms-of-use">
-            {t("termsOfUse")}
-          </Link>
-          <Link className="link link-hover" to="/privacy-policy">
-            {t("privacyPolicy")}
-          </Link>
-          <Link className="link link-hover" to="/cookie-policy">
-            {t("cookiePolicy")}
-          </Link>
+          <PolicyLinks className="link link-hover" />
+          <CookieSettingsButton className="link link-hover text-left" />
         </nav>
       </footer>
       <footer className="footer sm:footer-horizontal footer-center bg-base-300 text-base-content p-4">

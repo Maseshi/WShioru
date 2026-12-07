@@ -118,6 +118,16 @@
     }
   }
 
+  --animate-dashboard-settle: dashboard-settle 0.3s ease-out both;
+  @keyframes dashboard-settle {
+    from {
+      transform: translateY(6px);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
   --animate-drift: drift 20s ease-in-out infinite;
 
   @keyframes drift {
@@ -139,4 +149,61 @@
 
 @utility btn {
   @apply rounded-xl;
+}
+
+/* Both pages share the same right and bottom edges; the browser interpolates
+   their actual bounds so the top and left edges reveal the navigation. */
+.dashboard-home-page,
+.dashboard-workspace-page {
+  view-transition-name: dashboard-page;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(dashboard-page) {
+    animation-duration: 500ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  ::view-transition-image-pair(dashboard-page) {
+    overflow: hidden;
+    border-radius: 1rem;
+  }
+  ::view-transition-old(dashboard-page) {
+    animation: none;
+    opacity: 1;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(dashboard-page) {
+    animation: dashboard-page-content 500ms linear both;
+    mix-blend-mode: normal;
+  }
+  :root.dashboard-transition-exit::view-transition-new(dashboard-page) {
+    animation: none;
+    opacity: 1;
+  }
+  @media (min-width: 40rem) {
+    ::view-transition-image-pair(dashboard-page) {
+      border-radius: 1.5rem;
+    }
+  }
+  :root.dashboard-transition-enter::view-transition-old(root),
+  :root.dashboard-transition-exit::view-transition-new(root) {
+    animation: none;
+    opacity: 0;
+  }
+  :root.dashboard-transition-enter::view-transition-new(root),
+  :root.dashboard-transition-exit::view-transition-old(root) {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+@keyframes dashboard-page-content {
+  0%,
+  14.99% {
+    opacity: 0;
+  }
+  15%,
+  100% {
+    opacity: 1;
+  }
 }

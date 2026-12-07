@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { getDatabase, ref, get } from "firebase/database";
+import config from "@/config";
 
 interface UserLevel {
   id: string;
@@ -11,89 +11,35 @@ interface UserLevel {
   level: number;
 }
 
-type LeaderboardMode = "guild" | "global";
-
 export default function Leaderboard() {
   const { t } = useTranslation();
   const { guildId } = useParams();
   const [users, setUsers] = useState<UserLevel[]>([]);
   const [loading, setLoading] = useState(true);
-  const [mode, setMode] = useState<LeaderboardMode>("guild");
+  const [error, setError] = useState(false);
 
   useEffect(() => {
+    const controller = new AbortController();
     const fetchLeaderboard = async () => {
       setLoading(true);
-
+      setError(false);
       try {
-        const database = getDatabase();
-        const usersRef = ref(database, "users");
-        const snapshot = await get(usersRef);
-
-        if (!snapshot.exists()) {
-          setUsers([]);
-          return;
-        }
-
-        const allUsers = snapshot.val();
-        const leaderboard: UserLevel[] = [];
-
-        for (const [userId, userData] of Object.entries(allUsers)) {
-          const user = userData as Record<string, unknown>;
-          const guilds = (user.guilds as string[]) ?? [];
-
-          // For guild mode, only include users in this guild
-          if (mode === "guild" && !guilds.includes(guildId!)) continue;
-
-          const username = (user.username as string) ?? userId;
-          const avatar = (user.avatar as string) ?? "";
-
-          if (mode === "guild") {
-            // Use guild-specific leveling, fallback to global
-            const guildLeveling = (
-              user.guildLeveling as Record<
-                string,
-                { exp: number; level: number }
-              >
-            )?.[guildId!];
-            const leveling = guildLeveling ??
-              (user.leveling as { exp: number; level: number } | undefined);
-
-            leaderboard.push({
-              id: userId,
-              username,
-              avatar,
-              exp: leveling?.exp ?? 0,
-              level: leveling?.level ?? 0,
-            });
-          } else {
-            // Global: use global leveling
-            const leveling = user.leveling as
-              | { exp: number; level: number }
-              | undefined;
-
-            leaderboard.push({
-              id: userId,
-              username,
-              avatar,
-              exp: leveling?.exp ?? 0,
-              level: leveling?.level ?? 0,
-            });
-          }
-        }
-
-        leaderboard.sort((a, b) =>
-          b.level !== a.level ? b.level - a.level : b.exp - a.exp
+        const response = await fetch(
+          new URL(`/api/guilds/${guildId}/leaderboard`, config.apiUrl),
+          { credentials: "include", signal: controller.signal },
         );
-        setUsers(leaderboard.slice(0, 50));
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const result = await response.json();
+        setUsers(result.data);
       } catch {
-        setUsers([]);
+        if (!controller.signal.aborted) setError(true);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
-
-    fetchLeaderboard();
-  }, [guildId, mode]);
+    void fetchLeaderboard();
+    return () => controller.abort();
+  }, [guildId]);
 
   return (
     <>
@@ -104,23 +50,12 @@ export default function Leaderboard() {
           <h1 className="text-2xl font-bold">
             {t("dashboard.leaderboard", "Leaderboard")}
           </h1>
-          <div className="join">
-          <button
-            className={`btn join-item btn-sm ${mode === "guild" ? "btn-primary" : "btn-outline"}`}
-            onClick={() => setMode("guild")}
-          >
-            {t("dashboard.guildMode", "Server")}
-          </button>
-          <button
-            className={`btn join-item btn-sm ${mode === "global" ? "btn-primary" : "btn-outline"}`}
-            onClick={() => setMode("global")}
-          >
-            {t("dashboard.globalMode", "Global")}
-          </button>
         </div>
-        </div>
-        <p className="mt-2 text-sm text-base-content/50">
-          {t("dashboard.leaderboardPageDesc", "View the top members ranked by level and experience.")}
+        <p className="text-base-content/50 mt-2 text-sm">
+          {t(
+            "dashboard.leaderboardPageDesc",
+            "View the top members ranked by level and experience.",
+          )}
         </p>
       </div>
 
@@ -128,13 +63,17 @@ export default function Leaderboard() {
         <div className="flex justify-center py-12">
           <span className="loading loading-spinner loading-lg" />
         </div>
+      ) : error ? (
+        <div className="alert alert-error" role="alert">
+          {t(
+            "dashboard.leaderboardLoadError",
+            "Unable to load the leaderboard.",
+          )}
+        </div>
       ) : users.length === 0 ? (
-        <div className="rounded-xl bg-base-200 p-8 text-center">
+        <div className="bg-base-200 rounded-xl p-8 text-center">
           <p className="text-base-content/60">
-            {t(
-              "dashboard.noLeaderboard",
-              "No leveling data found."
-            )}
+            {t("dashboard.noLeaderboard", "No leveling data found.")}
           </p>
         </div>
       ) : (
@@ -150,10 +89,7 @@ export default function Leaderboard() {
             </thead>
             <tbody>
               {users.map((user, index) => (
-                <tr
-                  key={user.id}
-                  className={index < 3 ? "font-semibold" : ""}
-                >
+                <tr key={user.id} className={index < 3 ? "font-semibold" : ""}>
                   <td>
                     {index === 0 && "🥇"}
                     {index === 1 && "🥈"}
@@ -169,7 +105,7 @@ export default function Leaderboard() {
                           className="size-6 rounded-full"
                         />
                       ) : (
-                        <div className="flex size-6 items-center justify-center rounded-full bg-primary/20 text-xs">
+                        <div className="bg-primary/20 flex size-6 items-center justify-center rounded-full text-xs">
                           {user.username.charAt(0)}
                         </div>
                       )}

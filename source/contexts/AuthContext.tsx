@@ -12,6 +12,10 @@ export interface Guild {
   name: string;
   icon: string | null;
   permissions: string;
+  memberCount?: number | null;
+  preferredLocale?: string | null;
+  joinedAt?: string | null;
+  verified?: boolean | null;
 }
 
 export interface AuthContextType {

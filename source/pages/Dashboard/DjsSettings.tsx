@@ -16,11 +16,13 @@ export default function DjsSettings() {
   const [newRole, setNewRole] = useState("");
   const [newUser, setNewUser] = useState("");
 
-  const { data, loading, saving, error, save } = useGuildSettings<DjsData>(
-    guildId!,
-    "djs",
-    { enable: false, only: false, roles: [], users: [] }
-  );
+  const { data, loading, loadError, saving, error, save } =
+    useGuildSettings<DjsData>(guildId!, "djs", {
+      enable: false,
+      only: false,
+      roles: [],
+      users: [],
+    });
 
   if (loading) {
     return (
@@ -29,6 +31,12 @@ export default function DjsSettings() {
       </div>
     );
   }
+  if (loadError)
+    return (
+      <div className="alert alert-error" role="alert">
+        {error}
+      </div>
+    );
 
   const addRole = () => {
     if (!newRole.trim()) return;
@@ -57,11 +65,12 @@ export default function DjsSettings() {
       <title>{`${t("dashboard.djs", "DJ Mode")} | Shioru's`}</title>
 
       <div className="mb-6">
-        <h1 className="text-2xl font-bold">
-          {t("dashboard.djs", "DJ Mode")}
-        </h1>
-        <p className="mt-2 text-sm text-base-content/50">
-          {t("dashboard.djsPageDesc", "Restrict music controls to specific roles or users.")}
+        <h1 className="text-2xl font-bold">{t("dashboard.djs", "DJ Mode")}</h1>
+        <p className="text-base-content/50 mt-2 text-sm">
+          {t(
+            "dashboard.djsPageDesc",
+            "Restrict music controls to specific roles or users.",
+          )}
         </p>
       </div>
 
@@ -79,10 +88,10 @@ export default function DjsSettings() {
                 <h2 className="card-title text-lg">
                   {t("dashboard.djsEnable", "Enable DJ Mode")}
                 </h2>
-                <p className="text-sm text-base-content/60">
+                <p className="text-base-content/60 text-sm">
                   {t(
                     "dashboard.djsEnableDesc",
-                    "Restrict music controls to specific roles or users."
+                    "Restrict music controls to specific roles or users.",
                   )}
                 </p>
               </div>
@@ -106,10 +115,10 @@ export default function DjsSettings() {
                     <h2 className="card-title text-lg">
                       {t("dashboard.djsOnly", "DJ Only")}
                     </h2>
-                    <p className="text-sm text-base-content/60">
+                    <p className="text-base-content/60 text-sm">
                       {t(
                         "dashboard.djsOnlyDesc",
-                        "Only DJs can control music. Others cannot use music commands."
+                        "Only DJs can control music. Others cannot use music commands.",
                       )}
                     </p>
                   </div>
@@ -129,10 +138,10 @@ export default function DjsSettings() {
                 <h2 className="card-title text-lg">
                   {t("dashboard.djRoles", "DJ Roles")}
                 </h2>
-                <p className="text-sm text-base-content/60">
+                <p className="text-base-content/60 text-sm">
                   {t(
                     "dashboard.djRolesDesc",
-                    "Add role IDs that can control music."
+                    "Add role IDs that can control music.",
                   )}
                 </p>
                 <div className="mt-3 flex gap-2">
@@ -175,10 +184,10 @@ export default function DjsSettings() {
                 <h2 className="card-title text-lg">
                   {t("dashboard.djUsers", "DJ Users")}
                 </h2>
-                <p className="text-sm text-base-content/60">
+                <p className="text-base-content/60 text-sm">
                   {t(
                     "dashboard.djUsersDesc",
-                    "Add user IDs that can control music."
+                    "Add user IDs that can control music.",
                   )}
                 </p>
                 <div className="mt-3 flex gap-2">

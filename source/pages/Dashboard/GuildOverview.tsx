@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { getDatabase, ref, get } from "firebase/database";
+import config from "@/config";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   LanguageIcon,
@@ -36,15 +36,22 @@ export default function GuildOverview() {
   const [guildInfo, setGuildInfo] = useState<GuildInfo | null>(null);
 
   useEffect(() => {
+    const controller = new AbortController();
     const fetchGuildInfo = async () => {
-      const database = getDatabase();
-      const guildRef = ref(database, `guilds/${guildId}`);
-      const snapshot = await get(guildRef);
-      if (snapshot.exists()) {
-        setGuildInfo(snapshot.val());
+      try {
+        const response = await fetch(
+          new URL(`/api/guilds/${guildId}`, config.apiUrl),
+          { credentials: "include", signal: controller.signal },
+        );
+        if (response.ok) setGuildInfo((await response.json()).data);
+      } catch (error) {
+        if (!controller.signal.aborted)
+          console.error("Failed to load server information", error);
       }
     };
+
     fetchGuildInfo();
+    return () => controller.abort();
   }, [guildId]);
 
   const guild = guilds.find((g) => g.id === guildId);
@@ -56,7 +63,7 @@ export default function GuildOverview() {
       title: t("dashboard.language", "Language"),
       desc: t(
         "dashboard.languageDesc",
-        "Set the bot's language for this server."
+        "Set the bot's language for this server.",
       ),
       color: "text-blue-500 bg-blue-500/10",
     },
@@ -71,10 +78,7 @@ export default function GuildOverview() {
       to: `/dashboard/${guildId}/notification`,
       icon: BellIcon,
       title: t("dashboard.notification", "Notifications"),
-      desc: t(
-        "dashboard.notificationDesc",
-        "Configure event notifications."
-      ),
+      desc: t("dashboard.notificationDesc", "Configure event notifications."),
       color: "text-amber-500 bg-amber-500/10",
     },
     {
@@ -83,7 +87,7 @@ export default function GuildOverview() {
       title: t("dashboard.antibot", "Anti-Bot"),
       desc: t(
         "dashboard.antibotDesc",
-        "Protect your server from unwanted bots."
+        "Protect your server from unwanted bots.",
       ),
       color: "text-red-500 bg-red-500/10",
     },
@@ -93,7 +97,7 @@ export default function GuildOverview() {
       title: t("dashboard.leaderboard", "Leaderboard"),
       desc: t(
         "dashboard.leaderboardDesc",
-        "View the top members by experience."
+        "View the top members by experience.",
       ),
       color: "text-yellow-500 bg-yellow-500/10",
     },
@@ -101,10 +105,7 @@ export default function GuildOverview() {
       to: `/dashboard/${guildId}/captcha`,
       icon: ShieldExclamationIcon,
       title: t("dashboard.captcha", "Captcha"),
-      desc: t(
-        "dashboard.captchaDesc",
-        "Verify new members with captcha."
-      ),
+      desc: t("dashboard.captchaDesc", "Verify new members with captcha."),
       color: "text-emerald-500 bg-emerald-500/10",
     },
     {
@@ -113,7 +114,7 @@ export default function GuildOverview() {
       title: t("dashboard.chat", "Chat"),
       desc: t(
         "dashboard.chatDesc2",
-        "Manage custom conversations and scripts."
+        "Manage custom conversations and scripts.",
       ),
       color: "text-cyan-500 bg-cyan-500/10",
     },
@@ -126,7 +127,9 @@ export default function GuildOverview() {
       </title>
 
       {/* Welcome banner */}
-      <div className={`relative mb-8 overflow-hidden rounded-2xl p-8 ${guild?.icon ? "bg-base-200" : "bg-gradient-to-br from-primary/10 via-base-200 to-secondary/10"}`}>
+      <div
+        className={`relative mb-8 overflow-hidden rounded-2xl p-8 ${guild?.icon ? "bg-base-200" : "from-primary/10 via-base-200 to-secondary/10 bg-gradient-to-br"}`}
+      >
         {/* Guild icon as blurred color background */}
         {guild?.icon && (
           <>
@@ -159,10 +162,10 @@ export default function GuildOverview() {
               <h1 className="text-2xl font-bold tracking-tight">
                 {guild?.name ?? t("dashboard.overview", "Overview")}
               </h1>
-              <p className="mt-1 text-base-content/50">
+              <p className="text-base-content/50 mt-1">
                 {t(
                   "dashboard.overviewDesc",
-                  "Manage your server settings from here."
+                  "Manage your server settings from here.",
                 )}
               </p>
             </div>
@@ -171,50 +174,50 @@ export default function GuildOverview() {
           {/* Server stats inside banner */}
           {guildInfo && (
             <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <div className="flex items-center gap-2 rounded-xl bg-base-100/30 px-3 py-2 backdrop-blur-sm">
-                <UsersIcon className="size-5 text-base-content/40" />
+              <div className="bg-base-100/30 flex items-center gap-2 rounded-xl px-3 py-2 backdrop-blur-sm">
+                <UsersIcon className="text-base-content/40 size-5" />
                 <div>
                   <p className="text-sm font-bold">
                     {(guildInfo.memberCount ?? 0).toLocaleString()}
                   </p>
-                  <p className="text-[10px] text-base-content/40">
+                  <p className="text-base-content/40 text-[10px]">
                     {t("dashboard.memberCount", "Members")}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2 rounded-xl bg-base-100/30 px-3 py-2 backdrop-blur-sm">
-                <CalendarDaysIcon className="size-5 text-base-content/40" />
+              <div className="bg-base-100/30 flex items-center gap-2 rounded-xl px-3 py-2 backdrop-blur-sm">
+                <CalendarDaysIcon className="text-base-content/40 size-5" />
                 <div>
                   <p className="text-sm font-bold">
                     {guildInfo.joinedAt
                       ? new Date(guildInfo.joinedAt).toLocaleDateString()
                       : "-"}
                   </p>
-                  <p className="text-[10px] text-base-content/40">
+                  <p className="text-base-content/40 text-[10px]">
                     {t("dashboard.botJoinedAt", "Bot Joined")}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2 rounded-xl bg-base-100/30 px-3 py-2 backdrop-blur-sm">
-                <GlobeAltIcon className="size-5 text-base-content/40" />
+              <div className="bg-base-100/30 flex items-center gap-2 rounded-xl px-3 py-2 backdrop-blur-sm">
+                <GlobeAltIcon className="text-base-content/40 size-5" />
                 <div>
                   <p className="text-sm font-bold">
                     {guildInfo.preferredLocale ?? "-"}
                   </p>
-                  <p className="text-[10px] text-base-content/40">
+                  <p className="text-base-content/40 text-[10px]">
                     {t("dashboard.preferredLocale", "Locale")}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2 rounded-xl bg-base-100/30 px-3 py-2 backdrop-blur-sm">
-                <CheckBadgeIcon className="size-5 text-base-content/40" />
+              <div className="bg-base-100/30 flex items-center gap-2 rounded-xl px-3 py-2 backdrop-blur-sm">
+                <CheckBadgeIcon className="text-base-content/40 size-5" />
                 <div>
                   <p className="text-sm font-bold">
                     {guildInfo.verified
                       ? t("dashboard.yes", "Yes")
                       : t("dashboard.no", "No")}
                   </p>
-                  <p className="text-[10px] text-base-content/40">
+                  <p className="text-base-content/40 text-[10px]">
                     {t("dashboard.verified", "Verified")}
                   </p>
                 </div>
@@ -230,7 +233,7 @@ export default function GuildOverview() {
           <Link
             key={card.to}
             to={card.to}
-            className="group relative overflow-hidden rounded-2xl border border-base-content/5 bg-base-200/50 p-5 transition-all duration-200 hover:border-base-content/10 hover:bg-base-200 hover:shadow-lg"
+            className="group border-base-content/5 bg-base-200/50 hover:border-base-content/10 hover:bg-base-200 relative overflow-hidden rounded-2xl border p-5 transition-all duration-200 hover:shadow-lg"
           >
             <div className="flex items-start justify-between">
               <div
@@ -238,10 +241,10 @@ export default function GuildOverview() {
               >
                 <card.icon className="size-5" />
               </div>
-              <ArrowRightIcon className="size-4 text-base-content/20 transition-transform group-hover:translate-x-1 group-hover:text-base-content/50" />
+              <ArrowRightIcon className="text-base-content/20 group-hover:text-base-content/50 size-4 transition-transform group-hover:translate-x-1" />
             </div>
             <h2 className="mt-4 font-semibold">{card.title}</h2>
-            <p className="mt-1 text-sm leading-relaxed text-base-content/50">
+            <p className="text-base-content/50 mt-1 text-sm leading-relaxed">
               {card.desc}
             </p>
           </Link>

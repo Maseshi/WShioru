@@ -53,10 +53,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async () => {
-    await fetch(new URL("/auth/logout", config.apiUrl), {
-      method: "POST",
-      credentials: "include",
-    });
+    try {
+      const response = await fetch(new URL("/auth/logout", config.apiUrl), {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error("Failed to sign out");
+    } catch (err) {
+      console.error("[Auth] Failed to sign out:", err);
+      setError(true);
+      return;
+    }
     setUser(null);
     setGuilds([]);
     window.location.href = "/";

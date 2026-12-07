@@ -2,7 +2,7 @@
   <img src="./public/android-chrome-512x512.png" width="100" alt="Shioru Avatar">
   <strong>
     <h1>WShioru</h1>
-    <p>Shioru's introductory website.</p>
+    <p>Shioru's website and dashboard.</p>
   </strong>
   <img src="https://img.shields.io/badge/react.js-v19-61DBFB?logo=react&logoColor=white&style=for-the-badge">
   <img src="https://img.shields.io/github/last-commit/Maseshi/WShioru?style=for-the-badge">
@@ -18,11 +18,12 @@
   </a>
 </div>
 
-Website for Shioru that contains both necessary information and for those who wish to invite. You can visit Shioru's website that has been published at https://shiorus.web.app
+Shioru's website includes public bot information, policies, a Discord sign-in dashboard for server managers, and a bot administration dashboard. The public website is available at https://shiorus.web.app.
 
 ## 🧩 Prerequisites
 
 - [Node.js](https://nodejs.org) v22.0.0 or higher
+- [Bun](https://bun.sh/) (used by the development and build scripts)
 - [Firebase CLI](https://firebase.google.com/docs/cli) (requires Java v11.0.0 or higher)
 - [Git](https://git-scm.com/downloads)
 
@@ -35,9 +36,20 @@ git clone https://github.com/Maseshi/WShioru.git
 cd WShioru
 npm install
 ```
-- Select the project in Firebase with the command `firebase --project <project_id>`. After running this command, a **.firebaserc** file should be created.
-- Change the file name `.env.local.example` to `.env.local` and enter all required values.
-- Start to develop website by typing `npm run dev`.
+- Select a Firebase project with `firebase use --add`, or pass a project to the Firebase CLI. Configure the Realtime Database and App Check for the project.
+- Copy `.env.example` to `.env.local` and fill in the Firebase, reCAPTCHA and API values. `VITE_API_URL` must point to the separately running Shioru API.
+- Run `npm run dev` to start Vite through the Firebase emulators. In development, the website connects its Realtime Database client to the emulator on port 9000; the API must be started separately.
+- Run `npm run build` for a production build, `npm run preview` to preview it, or `npm run lint` to run Oxlint. `npm run serve` deploys a Firebase Hosting preview channel.
+
+## Dashboard and administration
+
+Users sign in with Discord and can manage servers for which they have the required Discord permissions. The API enforces authorization; the website does not grant database access directly. Bot administrators use `/dashboard/admin`, and API owners configured with `ADMIN_OWNER_IDS` can manage admin access. See the API README for setup and session cleanup.
+
+The chat editor listens to the bot's `information/features` status in Realtime Database. AI settings appear only when the published status is enabled and recent; configure `AI_ENABLED` on the bot and restart it to change that status.
+
+The cookie notice allows users to accept or reject optional Analytics and Performance collection. Cookie settings can be changed later; these services start in production only after consent. Policy documents are stored in `source/assets/documents/` for English and Thai. The build generates a sitemap, and `public/llms.txt` supplies the site's LLM guidance.
+
+The `database.rules.json` file is a copy of the shared Realtime Database rules. Keep it in sync with the bot repository's rules and deploy the applicable rules to the Firebase project when they change.
 
 ## ⚠️ Found a Problem
 

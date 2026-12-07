@@ -8,12 +8,15 @@ interface NotificationEvent {
   enable: boolean;
   channelId: string;
   content: string;
-  embed?: EmbedData;
+  embed?: EmbedData | null;
 }
 
 type NotificationData = Record<string, NotificationEvent>;
 
-const EVENT_GROUPS: { label: string; events: { key: string; label: string }[] }[] = [
+const EVENT_GROUPS: {
+  label: string;
+  events: { key: string; label: string }[];
+}[] = [
   {
     label: "Members",
     events: [
@@ -76,19 +79,26 @@ export default function NotificationSettings() {
   const { t } = useTranslation();
   const { guildId } = useParams();
 
-  const { data, loading, saving, error, setData, save } =
+  const { data, loading, loadError, saving, error, setData, save } =
     useGuildSettings<NotificationData>(guildId!, "notification", {});
 
-  const saveEvent = async (eventName: string, body: Partial<NotificationEvent>) => {
-    await save(body as Partial<NotificationData>, eventName);
+  const saveEvent = async (
+    eventName: string,
+    body: Partial<NotificationEvent>,
+  ) => {
+    if (!(await save(body as Partial<NotificationData>, eventName))) return;
     setData((prev) => ({
       ...prev,
       [eventName]: { ...getEvent(eventName), ...body },
     }));
   };
 
-  const getEvent = (name: string): NotificationEvent =>
-    data[name] ?? { enable: false, channelId: "", content: "" };
+  const getEvent = (name: string): NotificationEvent => ({
+    ...data[name],
+    enable: data[name]?.enable ?? false,
+    channelId: data[name]?.channelId ?? "",
+    content: data[name]?.content ?? "",
+  });
 
   if (loading) {
     return (
@@ -97,6 +107,12 @@ export default function NotificationSettings() {
       </div>
     );
   }
+  if (loadError)
+    return (
+      <div className="alert alert-error" role="alert">
+        {error}
+      </div>
+    );
 
   return (
     <>
@@ -106,8 +122,11 @@ export default function NotificationSettings() {
         <h1 className="text-2xl font-bold">
           {t("dashboard.notification", "Notifications")}
         </h1>
-        <p className="mt-2 text-sm text-base-content/50">
-          {t("dashboard.notificationPageDesc", "Send automatic messages when events happen in your server.")}
+        <p className="text-base-content/50 mt-2 text-sm">
+          {t(
+            "dashboard.notificationPageDesc",
+            "Send automatic messages when events happen in your server.",
+          )}
         </p>
       </div>
 
@@ -120,7 +139,7 @@ export default function NotificationSettings() {
       <div className="flex flex-col gap-8">
         {EVENT_GROUPS.map((group) => (
           <div key={group.label}>
-            <h2 className="mb-3 text-sm font-semibold text-base-content/50 uppercase tracking-wider">
+            <h2 className="text-base-content/50 mb-3 text-sm font-semibold tracking-wider uppercase">
               {t(`dashboard.eventGroup.${group.label}`, group.label)}
             </h2>
             <div className="flex flex-col gap-4">
@@ -181,7 +200,7 @@ export default function NotificationSettings() {
                               rows={3}
                               placeholder={t(
                                 "dashboard.messageContentPlaceholder",
-                                "Welcome {user} to the server!"
+                                "Welcome {user} to the server!",
                               )}
                               value={event.content}
                               onChange={(e) =>
@@ -225,7 +244,7 @@ export default function NotificationSettings() {
                                       ...prev,
                                       [eventName]: rest as NotificationEvent,
                                     }));
-                                    saveEvent(eventName, { embed: undefined });
+                                    saveEvent(eventName, { embed: null });
                                   }
                                 }}
                               />

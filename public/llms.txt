@@ -1,0 +1,18 @@
+# Shioru
+
+> Shioru is a Discord bot assistant for server management, music, moderation, notifications, and chat. This site introduces the bot and provides a dashboard for managing server settings.
+
+The dashboard requires Discord sign-in and appropriate server permissions. Administrative pages are restricted to authorized administrators. Server information and settings shown in the dashboard depend on data available to the bot and its services.
+
+## Website
+
+- [Home](https://shiorus.web.app/): Overview of Shioru and its features.
+- [Invite Shioru](https://shiorus.web.app/invite): Add the bot to a Discord server.
+- [Terms of use](https://shiorus.web.app/terms-of-use): Terms governing use of the service.
+- [Privacy policy](https://shiorus.web.app/privacy-policy): Information about privacy and data handling.
+- [Cookie policy](https://shiorus.web.app/cookie-policy): Information about cookies used by the website.
+
+## Project
+
+- [Website repository](https://github.com/Maseshi/WShioru): Source code and issue tracker for the website.
+- [Bot repository](https://github.com/Maseshi/Shioru): Source code for the Discord bot.
