@@ -13,7 +13,7 @@
   },
   "hosting": {
     "site": "shiorus",
-    "public": "../dist",
+    "public": "dist",
     "cleanUrls": true,
     "ignore": [
       "firebase.json",

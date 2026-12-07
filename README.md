@@ -49,7 +49,7 @@ The chat editor listens to the bot's `information/features` status in Realtime D
 
 The cookie notice allows users to accept or reject optional Analytics and Performance collection. Cookie settings can be changed later; these services start in production only after consent. Policy documents are stored in `source/assets/documents/` for English and Thai. The build generates a sitemap, and `public/llms.txt` supplies the site's LLM guidance.
 
-Firebase configuration and the website's copy of the shared Realtime Database rules are in `firebase/`. Keep `firebase/database.rules.json` in sync with the bot repository's rules and deploy the applicable rules to the Firebase project when they change. Hosting workflows use `firebase/` as their entry point and publish the root `dist/` build directory.
+Firebase configuration and the website's copy of the shared Realtime Database rules are in `firebase/`. Keep `firebase/database.rules.json` in sync with the bot repository's rules and deploy the applicable rules to the Firebase project when they change. Hosting workflows use `firebase/` as their entry point and publish the `firebase/dist/` build directory.
 
 ## ⚠️ Found a Problem
 
