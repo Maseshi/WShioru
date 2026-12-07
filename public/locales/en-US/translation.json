@@ -543,6 +543,8 @@
     "heroDescription": "Manage your servers with Shioru, all in one place."
   },
   "chatEditor": {
+    "search": "Search questions or replies",
+    "noSearchResults": "Try another question or reply.",
     "howTitle": "How chat works",
     "guildHow": "When someone mentions or replies to the bot, it checks this server’s conversations first, then global conversations, and uses AI if nothing matches and AI is enabled.",
     "guildHowNoAi": "When someone mentions or replies to the bot, it checks this server’s conversations first, then global conversations.",
