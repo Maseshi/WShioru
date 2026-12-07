@@ -132,7 +132,7 @@ export default function Sidebar({
       : guildItems;
 
   return (
-    <div className="bg-base-200/80 is-drawer-close:w-14 is-drawer-open:w-full is-drawer-open:min-w-64 flex min-h-full flex-col items-start">
+    <div className="bg-base-200 is-drawer-close:w-14 is-drawer-open:w-full is-drawer-open:min-w-64 flex min-h-full flex-col items-start">
       <ul className="menu w-full grow">
         {mode !== "admin" && (
           <li className="dropdown mb-6">
