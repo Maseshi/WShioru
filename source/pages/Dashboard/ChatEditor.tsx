@@ -1,16 +1,12 @@
 import { useState } from "react";
 import { useAiEnabled } from "../../hooks/useAiEnabled";
 import { useTranslation } from "react-i18next";
-import {
-  ChatBubbleLeftRightIcon,
-  PencilSquareIcon,
-  TrashIcon,
-} from "@heroicons/react/24/outline";
-import EmptyState from "./Admin/EmptyState";
+import { TrashIcon } from "@heroicons/react/24/outline";
+import ConversationList from "./ConversationList";
 import ConfirmDialog from "./Admin/ConfirmDialog";
 import FormDialog from "./Admin/FormDialog";
 
-interface Conversation {
+export interface Conversation {
   prompts: string[];
   replies: string[];
   script?: string;
@@ -348,75 +344,13 @@ export default function ChatEditor({
           </div>
         </div>
       </FormDialog>
-      {chat.conversations.length === 0 ? (
-        <EmptyState
-          icon={ChatBubbleLeftRightIcon}
-          title={t("admin.noConversations", "No conversations yet.")}
-          description={t(
-            "admin.noConversationsDesc",
-            "Add a conversation to create custom responses.",
-          )}
-          action={
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              onClick={() => startEdit(-1)}
-            >
-              + {t("dashboard.addConversation", "Add conversation")}
-            </button>
-          }
-        />
-      ) : (
-        <div className="space-y-3">
-          {chat.conversations.map((item, index) => (
-            <div className="card bg-base-200" key={index}>
-              <div className="card-body gap-3 py-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1 space-y-1 text-sm break-words">
-                    <p>
-                      <span className="font-medium">
-                        {t("dashboard.prompts", "Prompts")}:
-                      </span>{" "}
-                      {formatPhrases(item.prompts)}
-                    </p>
-                    <p>
-                      <span className="font-medium">
-                        {t("dashboard.replies", "Replies")}:
-                      </span>{" "}
-                      {formatPhrases(item.replies)}
-                    </p>
-                    {item.script && (
-                      <p className="text-base-content/50 font-mono text-xs">
-                        {t("dashboard.script", "Script")}: {item.script}
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex w-full shrink-0 justify-end gap-2 sm:w-auto">
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-sm min-h-10"
-                      disabled={busy}
-                      onClick={() => startEdit(index)}
-                    >
-                      <PencilSquareIcon className="size-4" aria-hidden="true" />
-                      {t("dashboard.edit", "Edit")}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-sm text-error min-h-10"
-                      disabled={busy}
-                      onClick={() => setDeleteIndex(index)}
-                    >
-                      <TrashIcon className="size-4" aria-hidden="true" />
-                      {t("dashboard.delete", "Delete")}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      <ConversationList
+        conversations={chat.conversations}
+        busy={busy}
+        onAdd={() => startEdit(-1)}
+        onEdit={startEdit}
+        onDelete={setDeleteIndex}
+      />
       {scope === "global" && (
         <div className="card bg-base-200">
           <div className="card-body gap-4">
@@ -539,10 +473,6 @@ function chatDescriptionKey(scope: "global" | "guild", aiEnabled: boolean) {
   if (scope === "guild")
     return aiEnabled ? "chatEditor.guildHow" : "chatEditor.guildHowNoAi";
   return aiEnabled ? "chatEditor.globalHow" : "chatEditor.globalHowNoAi";
-}
-
-function formatPhrases(values: string[]) {
-  return values.join(", ") || "—";
 }
 
 function aiControlsDisabled(busy: boolean, deleteIndex: number | null) {
