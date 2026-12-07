@@ -1,21 +1,14 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
-import {
-  ArrowRightStartOnRectangleIcon,
-  LanguageIcon,
-  SunIcon,
-  MoonIcon,
-} from "@heroicons/react/24/outline";
-import { useIsDarkMode } from "@/hooks/useIsDarkMode";
+import DashboardActions from "./Actions";
 
 export default function DashboardNav() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { user } = useAuth();
-  const isDarkMode = useIsDarkMode();
 
   return (
-    <header className="bg-base-200/80 sticky top-0 z-30 backdrop-blur-sm">
+    <header className="bg-base-200 sticky top-0 z-30">
       <nav className="navbar">
         <div className="flex-1 space-x-2">
           {/* Logo */}
@@ -41,7 +34,7 @@ export default function DashboardNav() {
           {/* User */}
           {user && (
             <div className="flex items-center">
-              <div className="hidden items-center gap-2 mr-2 sm:flex">
+              <div className="mr-2 hidden items-center gap-2 sm:flex">
                 {user.avatar ? (
                   <img
                     src={`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.webp?size=32`}
@@ -57,44 +50,7 @@ export default function DashboardNav() {
                   {user.globalName ?? user.username}
                 </span>
               </div>
-              <button
-                className="btn btn-ghost btn-square btn-sm text-base-content/50"
-                onClick={() =>
-                  i18n.changeLanguage(i18n.language === "th" ? "en-US" : "th")
-                }
-                title={t("toggleLanguage", "Toggle language")}
-              >
-                <LanguageIcon className="size-4" />
-              </button>
-              <label className="btn btn-ghost btn-square btn-sm text-base-content/50 swap swap-rotate">
-                <input
-                  type="checkbox"
-                  aria-label={t("toggleTheme", "Toggle theme")}
-                  className="theme-controller"
-                  value={isDarkMode ? "light" : "dark"}
-                />
-                <SunIcon
-                  className={`swap-${isDarkMode ? "on" : "off"} size-4`}
-                />
-                <MoonIcon
-                  className={`swap-${isDarkMode ? "off" : "on"} size-4`}
-                />
-              </label>
-              <button
-                onClick={() => {
-                  const modal = document.getElementById(
-                    "logout-modal",
-                  ) as HTMLDialogElement;
-                  modal?.showModal();
-                }}
-                className="btn btn-ghost btn-sm text-base-content/50 hover:text-error gap-1.5"
-                title={t("dashboard.logout", "Logout")}
-              >
-                <ArrowRightStartOnRectangleIcon className="size-4" />
-                <span className="hidden sm:inline">
-                  {t("dashboard.logout", "Logout")}
-                </span>
-              </button>
+              <DashboardActions />
             </div>
           )}
         </div>

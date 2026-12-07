@@ -6,19 +6,13 @@ By accessing or using Shioru ("Bot"), you agree to be bound by these Terms of Us
 
 ### 2. Description of Service
 
-Shioru is a Discord bot that provides various utility, moderation, entertainment, music, and AI-powered chat functions for Discord servers. The Bot is provided as-is and may be modified, updated, or discontinued at any time without notice.
+Shioru is a Discord bot that provides various utility, moderation, entertainment, music, and chat functions for Discord servers. The Bot is provided as-is and may be modified, updated, or discontinued at any time without notice.
 
 ---
 
-### 3. AI-Powered Features
+### 3. Chat Responses
 
-The Bot includes AI-powered chat features:
-
-- When you interact with the Bot's chat system, your messages may be sent to third-party AI services (OpenAI) to generate responses
-- AI responses are generated dynamically and may not always be accurate or appropriate
-- The Bot's developers are not responsible for AI-generated content
-- Guild administrators can disable AI features via guild settings or the web dashboard
-- By using the chat features, you consent to your messages being processed by the AI service as described in our [Privacy Policy](/privacy-policy)
+The Bot responds using configured conversations. AI responses are disabled in the production service. See our [Privacy Policy](/privacy-policy) for details about chat data.
 
 ---
 
@@ -28,7 +22,7 @@ By using the Bot, you acknowledge and agree that:
 
 - Certain data (as described in our Privacy Policy) will be collected and processed to provide the Service
 - Message content directed at the Bot may be sent to third-party services for processing
-- You may request deletion of your data at any time using the `/forget` command or by contacting us
+- You may request deletion of your data at any time using `/forget me` or by contacting us; some separately stored records may require an additional deletion request
 - Guild administrators are responsible for informing their server members about the Bot's data practices
 
 ---

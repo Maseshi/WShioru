@@ -1,26 +1,9 @@
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import Markdown from "react-markdown";
+import PolicyContent from "@/components/Policy/Content";
+import PolicyUpdatedAt from "@/components/Policy/UpdatedAt";
 
 export default function TermsOfUse() {
-  const [content, setContent] = useState<string>("");
-
-  const { t, i18n } = useTranslation();
-
-  useEffect(() => {
-    const getContent = async () => {
-      try {
-        const module = await import(
-          `@/assets/documents/${i18n.language}/terms-of-use.md?raw`
-        );
-        setContent(module.default || module);
-      } catch (error) {
-        console.error(error);
-        setContent(t("documentNotFound", { locate: i18n.language }));
-      }
-    };
-    getContent();
-  }, [t, i18n.language]);
+  const { t } = useTranslation();
 
   return (
     <article>
@@ -37,16 +20,12 @@ export default function TermsOfUse() {
               {t("termsOfUse")}
             </h1>
             <p>{t("servicesGoal")}</p>
-            <time>
-              {t("lastUpdatedAt", {
-                date: new Date("10/5/2025").toLocaleDateString(),
-              })}
-            </time>
+            <PolicyUpdatedAt />
           </div>
         </div>
       </header>
       <section className="prose lg:prose-xl container mx-auto px-4 py-8">
-        <Markdown>{content}</Markdown>
+        <PolicyContent policy="terms-of-use" />
       </section>
     </article>
   );

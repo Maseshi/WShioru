@@ -1,7 +1,5 @@
 import { useTranslation } from "react-i18next";
 
-import Cookies from "@/components/Cookies";
-
 import Main from "@/layouts/Default/Main";
 import HomeGreeting from "./HomeGreeting";
 import HomeFeatures from "./HomeFeatures";
@@ -32,7 +30,6 @@ export default function Home() {
         <HomeStatus />
         <HomeInvite />
       </Main>
-      <Cookies />
     </>
   );
 }

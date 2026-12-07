@@ -14,11 +14,11 @@ export default function LanguageSettings() {
   const { t } = useTranslation();
   const { guildId } = useParams();
 
-  const { data, loading, saving, error, save } = useGuildSettings<LanguageData>(
-    guildId!,
-    "language",
-    { type: "USER", locale: "en-US" }
-  );
+  const { data, loading, loadError, saving, error, save } =
+    useGuildSettings<LanguageData>(guildId!, "language", {
+      type: "USER",
+      locale: "en-US",
+    });
 
   if (loading) {
     return (
@@ -27,6 +27,12 @@ export default function LanguageSettings() {
       </div>
     );
   }
+  if (loadError)
+    return (
+      <div className="alert alert-error" role="alert">
+        {error}
+      </div>
+    );
 
   return (
     <>
@@ -36,8 +42,11 @@ export default function LanguageSettings() {
         <h1 className="text-2xl font-bold">
           {t("dashboard.language", "Language")}
         </h1>
-        <p className="mt-2 text-sm text-base-content/50">
-          {t("dashboard.languagePageDesc", "Choose how the bot determines which language to use for this server.")}
+        <p className="text-base-content/50 mt-2 text-sm">
+          {t(
+            "dashboard.languagePageDesc",
+            "Choose how the bot determines which language to use for this server.",
+          )}
         </p>
       </div>
 
@@ -53,10 +62,10 @@ export default function LanguageSettings() {
             <h2 className="card-title text-lg">
               {t("dashboard.languageType", "Language Type")}
             </h2>
-            <p className="text-sm text-base-content/60">
+            <p className="text-base-content/60 text-sm">
               {t(
                 "dashboard.languageTypeDesc",
-                "Choose how the bot determines which language to use."
+                "Choose how the bot determines which language to use.",
               )}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -80,10 +89,10 @@ export default function LanguageSettings() {
               <h2 className="card-title text-lg">
                 {t("dashboard.locale", "Locale")}
               </h2>
-              <p className="text-sm text-base-content/60">
+              <p className="text-base-content/60 text-sm">
                 {t(
                   "dashboard.localeDesc",
-                  "Select the language when using CUSTOM type."
+                  "Select the language when using CUSTOM type.",
                 )}
               </p>
               <select

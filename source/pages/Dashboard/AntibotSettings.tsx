@@ -14,11 +14,12 @@ export default function AntibotSettings() {
   const { guildId } = useParams();
   const [newBot, setNewBot] = useState("");
 
-  const { data, loading, saving, error, save } = useGuildSettings<AntibotData>(
-    guildId!,
-    "antibot",
-    { enable: false, all: false, bots: [] }
-  );
+  const { data, loading, loadError, saving, error, save } =
+    useGuildSettings<AntibotData>(guildId!, "antibot", {
+      enable: false,
+      all: false,
+      bots: [],
+    });
 
   if (loading) {
     return (
@@ -27,6 +28,12 @@ export default function AntibotSettings() {
       </div>
     );
   }
+  if (loadError)
+    return (
+      <div className="alert alert-error" role="alert">
+        {error}
+      </div>
+    );
 
   const addBot = () => {
     if (!newBot.trim()) return;
@@ -47,8 +54,11 @@ export default function AntibotSettings() {
         <h1 className="text-2xl font-bold">
           {t("dashboard.antibot", "Anti-Bot")}
         </h1>
-        <p className="mt-2 text-sm text-base-content/50">
-          {t("dashboard.antibotPageDesc", "Automatically kick unauthorized bots when they join your server.")}
+        <p className="text-base-content/50 mt-2 text-sm">
+          {t(
+            "dashboard.antibotPageDesc",
+            "Automatically kick unauthorized bots when they join your server.",
+          )}
         </p>
       </div>
 
@@ -66,10 +76,10 @@ export default function AntibotSettings() {
                 <h2 className="card-title text-lg">
                   {t("dashboard.antibotEnable", "Enable Anti-Bot")}
                 </h2>
-                <p className="text-sm text-base-content/60">
+                <p className="text-base-content/60 text-sm">
                   {t(
                     "dashboard.antibotEnableDesc",
-                    "Automatically kick unauthorized bots from the server."
+                    "Automatically kick unauthorized bots from the server.",
                   )}
                 </p>
               </div>
@@ -93,10 +103,10 @@ export default function AntibotSettings() {
                     <h2 className="card-title text-lg">
                       {t("dashboard.antibotAll", "Kick All Bots")}
                     </h2>
-                    <p className="text-sm text-base-content/60">
+                    <p className="text-base-content/60 text-sm">
                       {t(
                         "dashboard.antibotAllDesc",
-                        "Kick all bots except Shioru. If disabled, only bots in the list below will be kicked."
+                        "Kick all bots except Shioru. If disabled, only bots in the list below will be kicked.",
                       )}
                     </p>
                   </div>
@@ -117,10 +127,10 @@ export default function AntibotSettings() {
                   <h2 className="card-title text-lg">
                     {t("dashboard.antibotList", "Bot Blocklist")}
                   </h2>
-                  <p className="text-sm text-base-content/60">
+                  <p className="text-base-content/60 text-sm">
                     {t(
                       "dashboard.antibotListDesc",
-                      "Add bot IDs that should be kicked when they join."
+                      "Add bot IDs that should be kicked when they join.",
                     )}
                   </p>
                   <div className="mt-3 flex gap-2">

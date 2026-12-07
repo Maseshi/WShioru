@@ -2,7 +2,7 @@ import i18n from "i18next";
 import Backend from "i18next-http-backend";
 import LanguageDetector from "i18next-browser-languagedetector";
 
-import { StrictMode, Suspense } from "react";
+import { StrictMode, Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
@@ -12,8 +12,6 @@ import {
   Navigate,
 } from "react-router-dom";
 import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-import { getPerformance } from "firebase/performance";
 import { getDatabase, connectDatabaseEmulator } from "firebase/database";
 import {
   initializeAppCheck,
@@ -23,6 +21,8 @@ import { initReactI18next } from "react-i18next";
 
 // Configs
 import configs from "@/config";
+import { startOptionalTelemetry } from "@/services/telemetry";
+import Cookies from "@/components/Cookies";
 
 // Contexts
 import { AuthProvider } from "@/contexts/AuthProvider";
@@ -45,7 +45,8 @@ import NotificationSettings from "@/pages/Dashboard/NotificationSettings";
 import AntibotSettings from "@/pages/Dashboard/AntibotSettings";
 import Leaderboard from "@/pages/Dashboard/Leaderboard";
 import CaptchaSettings from "@/pages/Dashboard/CaptchaSettings";
-import ChatSettings from "@/pages/Dashboard/ChatSettings";
+const ChatSettings = lazy(() => import("@/pages/Dashboard/ChatSettings"));
+import Admin from "@/pages/Dashboard/Admin";
 
 // Styles
 import "@/styles/globals.css";
@@ -81,8 +82,7 @@ import { getApps } from "firebase/app";
 const app = getApps().length ? getApps()[0] : initializeApp(configs.firebase);
 
 if (import.meta.env.MODE === "production" && getApps().length <= 1) {
-  getAnalytics(app);
-  getPerformance(app);
+  startOptionalTelemetry(app);
   initializeAppCheck(app, {
     provider: new ReCaptchaEnterpriseProvider(configs.recaptcha),
     isTokenAutoRefreshEnabled: true,
@@ -97,8 +97,18 @@ if (import.meta.env.MODE === "production" && getApps().length <= 1) {
 
 export default function App() {
   return (
-    <Suspense>
-      <BrowserRouter>
+    <Suspense
+      fallback={
+        <div
+          className="flex min-h-screen items-center justify-center"
+          role="status"
+        >
+          <span className="loading loading-spinner loading-lg text-primary" />
+          <span className="sr-only">Loading...</span>
+        </div>
+      }
+    >
+      <BrowserRouter useTransitions={false}>
         <Routes>
           {/* Public pages with Header + Footer */}
           <Route path="/" element={<DefaultLayout />}>
@@ -128,6 +138,34 @@ export default function App() {
             }
           >
             <Route path="dashboard" element={<Dashboard />} />
+            <Route path="dashboard/admin">
+              <Route index element={<Admin />} />
+              <Route path="statistics" element={<Admin />} />
+              <Route path="chat" element={<Admin />} />
+              <Route path="guilds" element={<Admin />} />
+              <Route path="guilds/:guildId" element={<Admin />} />
+              <Route path="guilds/:guildId/chat" element={<Admin />} />
+              <Route
+                path="guilds/:guildId/details/:section"
+                element={<Admin />}
+              />
+              <Route
+                path="guilds/:guildId/settings/:section"
+                element={<Admin />}
+              />
+              <Route path="guilds/:guildId/leaderboard" element={<Admin />} />
+              <Route path="users" element={<Admin />} />
+              <Route path="users/:userId" element={<Admin />} />
+              <Route path="users/:userId/settings" element={<Admin />} />
+              <Route
+                path="leaderboards"
+                element={<Navigate to="/dashboard/admin/guilds" replace />}
+              />
+              <Route path="issues" element={<Admin />} />
+              <Route path="issues/:type/:issueId" element={<Admin />} />
+              <Route path="access" element={<Admin />} />
+              <Route path="audit-logs" element={<Admin />} />
+            </Route>
             <Route path="dashboard/:guildId" element={<DashboardLayout />}>
               <Route index element={<GuildOverview />} />
               <Route path="language" element={<LanguageSettings />} />
@@ -140,6 +178,7 @@ export default function App() {
             </Route>
           </Route>
         </Routes>
+        <Cookies />
       </BrowserRouter>
     </Suspense>
   );

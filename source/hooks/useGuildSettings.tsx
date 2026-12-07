@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { useLocation } from "react-router-dom";
 
 import config from "@/config";
 
@@ -7,38 +8,72 @@ export function useGuildSettings<T>(
   path: string,
   fallback: T,
 ) {
+  const { pathname } = useLocation();
+  const admin = pathname.startsWith("/dashboard/admin/");
+  const basePath = admin
+    ? `/api/admin/guilds/${guildId}/settings/${path}`
+    : `/api/guilds/${guildId}/${path}`;
   const [data, setData] = useState<T>(fallback);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    const controller = new AbortController();
     const fetchData = async () => {
       setLoading(true);
+      setLoadError(false);
       setError(null);
 
       try {
-        const res = await fetch(
-          new URL(`/api/guilds/${guildId}/${path}`, config.apiUrl),
-          {
-            credentials: "include",
-          },
-        );
+        const res = await fetch(new URL(basePath, config.apiUrl), {
+          credentials: "include",
+          signal: controller.signal,
+        });
 
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const json = await res.json();
-        setData(json.data ?? fallback);
+        if (controller.signal.aborted) return;
+        if (
+          json.data &&
+          typeof json.data === "object" &&
+          !Array.isArray(json.data)
+        ) {
+          const merged = { ...fallback, ...json.data } as Record<
+            string,
+            unknown
+          >;
+          for (const [key, initial] of Object.entries(fallback as object)) {
+            const value = merged[key];
+            if (
+              Array.isArray(initial) &&
+              value &&
+              typeof value === "object" &&
+              !Array.isArray(value) &&
+              Object.keys(value).every((key) => /^\d+$/.test(key))
+            ) {
+              merged[key] = Object.entries(value)
+                .sort(([a], [b]) => Number(a) - Number(b))
+                .map(([, item]) => item);
+            }
+          }
+          setData(merged as T);
+        } else setData(json.data ?? fallback);
       } catch (err) {
+        if (controller.signal.aborted) return;
+        setLoadError(true);
         setError(err instanceof Error ? err.message : "Failed to fetch");
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
 
-    fetchData();
+    void fetchData();
+    return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [guildId, path]);
+  }, [basePath]);
 
   const save = useCallback(
     async (body: Partial<T>, subPath?: string) => {
@@ -46,8 +81,8 @@ export function useGuildSettings<T>(
       setError(null);
 
       const url = subPath
-        ? new URL(`/api/guilds/${guildId}/${path}/${subPath}`, config.apiUrl)
-        : new URL(`/api/guilds/${guildId}/${path}`, config.apiUrl);
+        ? new URL(`${basePath}/${subPath}`, config.apiUrl)
+        : new URL(basePath, config.apiUrl);
 
       try {
         const res = await fetch(url, {
@@ -59,15 +94,17 @@ export function useGuildSettings<T>(
 
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-        setData((prev) => ({ ...prev, ...body }));
+        if (!subPath) setData((prev) => ({ ...prev, ...body }));
+        return true;
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to save");
+        return false;
       } finally {
         setSaving(false);
       }
     },
-    [guildId, path],
+    [basePath],
   );
 
-  return { data, loading, saving, error, save, setData };
+  return { data, loading, loadError, saving, error, save, setData };
 }

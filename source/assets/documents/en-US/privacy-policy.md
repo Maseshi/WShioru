@@ -1,121 +1,66 @@
-### 1. Information We Collect
+### 1. Information We Use
 
-When you use the Shioru bot, we may collect the following types of information:
+Shioru is a Discord bot and Dashboard website. Depending on the features used, we may process:
 
-- **Guild Information (Discord Server)**:
-
-  - Guild ID, name, icon, and verified status
-  - Creation date and date the bot joined
-  - Number of members
-  - Language and region settings
-
-- **User Information**:
-
-  - Discord user ID
-  - Level and experience data (global and per-guild)
-
-- **Message Content** (processed in real-time, not stored permanently):
-
-  - Messages directed at the bot (via @mention or reply) are read to provide chat responses
-  - Up to 10 recent messages in a channel may be retrieved temporarily as conversation context for AI responses
-  - Message content is **not stored** in our database
-
-- **Usage Information**:
-
-  - Number of times each command was used
-  - Aggregate statistics (total commands, guilds, users, completed tasks)
+- **Servers:** Discord server ID, name, icon, description, language, Verified status, member count, creation and bot join dates, and feature settings such as language, DJ, notifications, security, chat and AFK records.
+- **Users and activity:** Discord user ID, stored username or avatar, user preferences, levels and EXP, server leaderboard entries, and aggregate usage statistics.
+- **Dashboard:** Discord account details used to sign in, manageable servers and login sessions. The Discord access token is stored server-side for Discord API requests.
+- **Reports:** If you submit a bug report or feature request, we may store its title, description, submitter name and ID, time, and status.
+- **Administration:** Some Admin Dashboard changes produce an audit entry with the actor ID, affected data path, action, time and outcome. This log does not include the edited content.
+- **Messages:** The bot reads messages to provide features such as chat replies, notifications and AFK management. Custom data entered by administrators, such as conversations and notification text, may be saved as settings.
+- **Website:** Firebase/Google Analytics and Firebase Performance are enabled only if you accept optional analytics. reCAPTCHA/App Check is used for security, as described in our [Cookie Policy](/cookie-policy).
 
 ---
 
-### 2. How We Use Your Information
+### 2. How We Use Information
 
-We use the collected information to:
-
-- Provide, maintain, and improve the features of the bot
-- Track and analyze usage patterns to improve the user experience
-- Respond to requests and support users
-- Provide AI-powered chat responses
-- Investigate and prevent violations of the Terms of Use
+We use information to operate and maintain the bot and Dashboard, authenticate and authorize access, save settings, calculate levels and statistics, respond to chats, investigate changes and errors, and protect against unauthorized use.
 
 ---
 
-### 3. Artificial Intelligence (AI) Features
+### 3. Chat Responses
 
-Shioru uses AI-powered features for chat responses. When you interact with the bot's chat system:
+When someone mentions or replies to the bot with a message, the bot first checks server-specific conversations and then global conversations. Calling the bot without a message uses a configured reply instead.
 
-- Your message and up to 10 recent messages in the channel are sent to **OpenAI** (via their API) to generate a response
-- The AI model used is **GPT-4o-mini**
-- Messages are sent in real-time and are **not stored by Shioru** after the response is generated
-- OpenAI may process this data according to their own [Privacy Policy](https://openai.com/privacy)
-- Guild administrators can configure the chat system or disable AI responses via the dashboard
+**AI responses are disabled in production.** If no conversation matches, the bot says no response was found; it does not fetch channel history to send to an AI service.
+
+Messages and replies may still appear on Discord, and conversations saved by administrators are stored in Shioru as settings.
 
 ---
 
 ### 4. Third-Party Services
 
-Shioru integrates with the following third-party services that may process your data:
-
-| Service | Purpose | Privacy Policy |
-|---------|---------|----------------|
-| **Firebase (Google)** | Database storage for guild settings, user leveling | [firebase.google.com/support/privacy](https://firebase.google.com/support/privacy) |
-| **OpenAI** | AI chat responses | [openai.com/privacy](https://openai.com/privacy) |
-| **Discord** | Bot platform, user authentication | [discord.com/privacy](https://discord.com/privacy) |
-| **Top.gg** | Bot listing and statistics | [top.gg/privacy](https://top.gg/privacy) |
-| **OpenWeatherMap** | Weather data for weather commands | [openweathermap.org/privacy-policy](https://openweathermap.org/privacy-policy) |
-| **Spotify** | Music playback integration | [spotify.com/legal/privacy-policy](https://www.spotify.com/legal/privacy-policy) |
-| **YouTube** | Music playback integration | [policies.google.com/privacy](https://policies.google.com/privacy) |
-| **SoundCloud** | Music playback integration | [soundcloud.com/pages/privacy](https://soundcloud.com/pages/privacy) |
-| **Deezer** | Music playback integration | [deezer.com/legal/privacy](https://www.deezer.com/legal/privacy) |
+| Service | Purpose | More information |
+|---------|---------|------------------|
+| Firebase and Google | Database, hosting, analytics, performance and abuse protection | [Firebase privacy](https://firebase.google.com/support/privacy) |
+| Discord | Bot platform, sign-in and server data | [Privacy policy](https://discord.com/privacy) |
+| Top.gg | Bot listing and voting information | [Privacy policy](https://top.gg/privacy) |
+| OpenWeatherMap | Weather information | [Privacy policy](https://openweathermap.org/privacy-policy) |
+| Spotify, YouTube, SoundCloud and Deezer | Music features depending on the service used | [Spotify](https://www.spotify.com/legal/privacy-policy), [Google/YouTube](https://policies.google.com/privacy), [SoundCloud](https://soundcloud.com/pages/privacy), [Deezer](https://www.deezer.com/legal/privacy) |
 
 ---
 
-### 5. Data Retention
+### 5. Retention and Deletion
 
-| Data Type | Retention Period |
-|-----------|-----------------|
-| Guild settings (language, DJ, notifications) | Until the bot leaves the guild or deletion is requested |
-| User leveling data (EXP, level) | Until the user requests deletion |
-| Message content | **Not stored** - processed in real-time only |
-| AI API requests | Retained by OpenAI per their policy |
-| Aggregate statistics | Indefinite (anonymized, non-personal) |
+| Data type | Retention and deletion |
+|-----------|------------------------|
+| Saved user and server records | Retained until deleted or changed through service operation. Removing the bot from a server does not guarantee all related data is deleted automatically. |
+| Levels and server leaderboards | Stored separately from user and server records. The deletion commands and admin deletion remove related leaderboard entries and legacy server levels. |
+| Dashboard sessions | Sessions are valid for up to 7 days and revoked on logout. Expired records may remain until cleaned up. |
+| Admin activity logs and aggregate statistics | Retained for reviewing changes or statistics until deleted or a retention period is established. |
 
----
-
-### 6. Data Security
-
-We use appropriate security measures to protect against unauthorized access, use, or disclosure of information. Data is stored in Firebase Realtime Database with access controls.
+Use `/forget me` and confirm to delete your profile and leaderboard entries. A user with server management permission can use `/forget guild` to remove server data and its leaderboard and have the bot leave. These commands do not automatically remove reports, sessions, admin logs, data saved by other users, or backups. Data may be recreated when the service is used again. For additional access, correction or deletion requests, contact us at the address below.
 
 ---
 
-### 7. Your Rights
+### 6. Security and Your Rights
 
-You have the following rights regarding your data:
+We use access controls and other measures appropriate to the service to protect information, though no system can guarantee complete security. You may contact us to request access, correction, deletion or other rights under applicable law, and may contact your local data protection authority.
 
-- **Right to Access**: Request a copy of your data by contacting us
-- **Right to Delete**: Use the `/forget` command in Discord or contact us to request deletion of your data
-- **Right to Rectification**: Contact us to correct inaccurate data
-- **Right to Object**: Disable specific features (such as AI chat) via guild settings or the dashboard
+### 7. Children's Privacy
 
-**Timeline**: Data deletion requests are processed within **30 days**.
+Shioru does not knowingly collect data from children below the age required by Discord or applicable law. Please contact us if you believe this has happened.
 
-If you believe your rights have been violated, you may contact your local data protection authority.
+### 8. Changes and Contact
 
----
-
-### 8. Children's Privacy
-
-Shioru does not knowingly collect information from children under 13 (or the applicable age of digital consent in your jurisdiction). If you believe we have collected such information, please contact us immediately.
-
----
-
-### 9. Changes to This Policy
-
-We may update this Privacy Policy from time to time. If there are material changes, we will notify you by updating the date on our website.
-
----
-
-### 10. Contact Us
-
-If you have any questions or concerns about this Privacy Policy, please contact us at:
-
-- **Email**: [dermhioasw123@gmail.com](mailto:dermhioasw123@gmail.com)
+We may update this policy and its revision date on the website. For questions or data requests, contact [dermhioasw123@gmail.com](mailto:dermhioasw123@gmail.com).

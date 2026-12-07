@@ -1,49 +1,26 @@
-### 1. What Are Cookies
+### 1. Cookies and Browser Storage
 
-Cookies are small text files that are stored on your computer or mobile device when you visit a website. They allow the website to remember your actions and preferences over a period of time.
+Cookies and browser storage help a website remember information or operate its services. Some are set by our website or API, while others may be used by Google/Firebase services.
 
----
+### 2. What This Website Uses
 
-### 2. How We Use Cookies
+| Item | Purpose and lifetime |
+|------|----------------------|
+| `oauth_state` | Validates the Discord sign-in flow; expires after up to 10 minutes. |
+| `token` | Authenticates a Dashboard session; expires after up to 7 days and is cleared on logout. |
+| `shioru_analytics_consent` | Records the choice to accept or reject optional analytics for 180 days. |
+| Language preference | Language detection may use cookies or browser storage to remember the language. |
+| reCAPTCHA / Firebase App Check | Used for security and abuse protection; may use cookies or device information to provide the service. |
+| Firebase Analytics and Performance | Optional usage and performance services that may use cookies, browser storage or device data. On the production website they start only after you accept. |
 
-Our website may use cookies to:
+### 3. Choosing and Changing Your Settings
 
-- Remember your preferences and settings
-- Understand how you interact with our website
-- Improve your experience and provide relevant content
-- Analyze website traffic and performance
+You can accept or reject optional analytics in the choice notice and change your choice later using **Cookie settings** in the website or Dashboard footer. If you reject, Analytics and Performance do not start. If you change from accept to reject, the website disables collection by these services on the page. Changing your choice does not delete data already sent.
 
----
+Sign-in cookies, language preferences and security services may still be needed for the website to function. You can manage or remove cookies and site data in your browser, but blocking some items may prevent sign-in or other features from working.
 
-### 3. Types of Cookies We Use
+Data processed by Google is subject to its policies. See [Firebase privacy](https://firebase.google.com/support/privacy) and the [Google Privacy Policy](https://policies.google.com/privacy) for more information.
 
-We may use the following types of cookies:
+### 4. Changes and Contact
 
-- **Essential cookies**: Necessary for the website to function properly
-- **Preference cookies**: Allow the website to remember your preferences
-- **Analytics cookies**: Help us understand how visitors interact with the website
-- **Marketing cookies**: Used to track visitors across websites to display relevant advertisements
-
----
-
-### 4. Managing Cookies
-
-Most web browsers allow you to control cookies through their settings. You can typically delete cookies, block certain types, or set your browser to notify you when cookies are being sent. Please note that removing or blocking cookies may affect your experience on our website.
-
----
-
-### 5. Third-Party Cookies
-
-Some content or applications on our website may be served by third parties. These third parties may use cookies to collect information about your online activities. We do not have access to or control over these cookies.
-
----
-
-### 6. Changes to This Cookie Policy
-
-We may update this Cookie Policy from time to time. Any changes will be posted on this page with an updated revision date.
-
----
-
-### 7. Contact Us
-
-If you have any questions about our Cookie Policy, please contact us at **[dermhioasw123@gmail.com](mailto:dermhioasw123@gmail.com)**
+We may update this policy and its revision date on the website. For questions, contact [dermhioasw123@gmail.com](mailto:dermhioasw123@gmail.com).
