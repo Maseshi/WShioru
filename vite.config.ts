@@ -5,14 +5,17 @@ import react from "@vitejs/plugin-react-swc";
 import sitemap from "vite-plugin-sitemap";
 import tailwindcss from "@tailwindcss/vite";
 
+const outDir = "firebase/dist";
+
 // https://vitejs.dev/config/
 export default defineConfig({
   build: {
-    outDir: "firebase/dist",
+    outDir,
   },
   plugins: [
     react(),
     sitemap({
+      outDir,
       hostname: "https://shiorus.web.app/",
       dynamicRoutes: [
         "/home",
