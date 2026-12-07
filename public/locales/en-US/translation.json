@@ -129,7 +129,7 @@
     "selectServerDesc": "Choose a server you want to manage.",
     "servers": "servers",
     "allRightsReserved": "All rights reserved.",
-    "noGuilds": "No servers found. Make sure the bot is in your server.",
+    "noGuilds": "No manageable servers found. Make sure the bot is in the server and you have Manage Server or Administrator permission.",
     "switchServer": "Switch server",
     "overview": "Overview",
     "overviewDesc": "Manage your server settings from here.",
