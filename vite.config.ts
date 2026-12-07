@@ -7,6 +7,9 @@ import tailwindcss from "@tailwindcss/vite";
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  build: {
+    outDir: "firebase/dist",
+  },
   plugins: [
     react(),
     sitemap({
