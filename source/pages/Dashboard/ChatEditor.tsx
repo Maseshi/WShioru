@@ -5,6 +5,9 @@ import { TrashIcon } from "@heroicons/react/24/outline";
 import ConversationList from "./ConversationList";
 import ConfirmDialog from "./Admin/ConfirmDialog";
 import FormDialog from "./Admin/FormDialog";
+import Pagination from "./Admin/Pagination";
+
+const ALTERNATIVES_PER_PAGE = 20;
 
 export interface Conversation {
   prompts: string[];
@@ -84,6 +87,7 @@ export default function ChatEditor({
     () => normalizeChat(data).alternatives,
   );
   const [system, setSystem] = useState(() => normalizeChat(data).system);
+  const [alternativesPage, setAlternativesPage] = useState(1);
   const [editIndex, setEditIndex] = useState<number | null>(null);
   const [prompts, setPrompts] = useState<string[]>([""]);
   const [replies, setReplies] = useState<string[]>([""]);
@@ -92,6 +96,16 @@ export default function ChatEditor({
   const [invalid, setInvalid] = useState(false);
   const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
   const busy = saving || editIndex !== null;
+  const alternativesTotalPages = Math.max(
+    1,
+    Math.ceil(alternatives.length / ALTERNATIVES_PER_PAGE),
+  );
+  const currentAlternativesPage = Math.min(
+    alternativesPage,
+    alternativesTotalPages,
+  );
+  const alternativesStart =
+    (currentAlternativesPage - 1) * ALTERNATIVES_PER_PAGE;
 
   const startEdit = (index: number) => {
     const item = chat.conversations[index];
@@ -364,47 +378,66 @@ export default function ChatEditor({
               <p className="text-base-content/50 text-xs">
                 {t("chatEditor.emptyMentionHelp")}
               </p>
-              {alternatives.map((value, index) => (
-                <div className="flex items-start gap-2" key={index}>
-                  <textarea
-                    className="textarea textarea-bordered min-h-11 w-full"
-                    rows={1}
-                    value={value}
-                    disabled={saving}
-                    aria-label={t("chatEditor.emptyMentionItem", {
-                      number: index + 1,
-                    })}
-                    onChange={(event) =>
-                      setAlternatives((items) =>
-                        items.map((item, i) =>
-                          i === index ? event.target.value : item,
-                        ),
-                      )
-                    }
-                  />
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-square btn-sm text-error mt-1 shrink-0"
-                    disabled={saving}
-                    aria-label={t("admin.removeItem", {
-                      number: index + 1,
-                      defaultValue: "Remove item {{number}}",
-                    })}
-                    onClick={() =>
-                      setAlternatives((items) =>
-                        items.filter((_, i) => i !== index),
-                      )
-                    }
-                  >
-                    <TrashIcon className="size-4" aria-hidden="true" />
-                  </button>
-                </div>
-              ))}
+              {alternatives
+                .slice(
+                  alternativesStart,
+                  alternativesStart + ALTERNATIVES_PER_PAGE,
+                )
+                .map((value, pageIndex) => {
+                  const index = alternativesStart + pageIndex;
+                  return (
+                    <div className="flex items-start gap-2" key={index}>
+                      <textarea
+                        className="textarea textarea-bordered min-h-11 w-full"
+                        rows={1}
+                        value={value}
+                        disabled={saving}
+                        aria-label={t("chatEditor.emptyMentionItem", {
+                          number: index + 1,
+                        })}
+                        onChange={(event) =>
+                          setAlternatives((items) =>
+                            items.map((item, i) =>
+                              i === index ? event.target.value : item,
+                            ),
+                          )
+                        }
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-square btn-sm text-error mt-1 shrink-0"
+                        disabled={saving}
+                        aria-label={t("admin.removeItem", {
+                          number: index + 1,
+                          defaultValue: "Remove item {{number}}",
+                        })}
+                        onClick={() =>
+                          setAlternatives((items) =>
+                            items.filter((_, i) => i !== index),
+                          )
+                        }
+                      >
+                        <TrashIcon className="size-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  );
+                })}
+              <Pagination
+                page={currentAlternativesPage}
+                totalPages={alternativesTotalPages}
+                total={alternatives.length}
+                onPageChange={setAlternativesPage}
+              />
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
                 disabled={saving}
-                onClick={() => setAlternatives((items) => [...items, ""])}
+                onClick={() => {
+                  setAlternatives((items) => [...items, ""]);
+                  setAlternativesPage(
+                    Math.floor(alternatives.length / ALTERNATIVES_PER_PAGE) + 1,
+                  );
+                }}
               >
                 + {t("chatEditor.addEmptyReply")}
               </button>
