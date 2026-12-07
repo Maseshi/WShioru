@@ -4,12 +4,12 @@
   "version": "2.2.0",
   "type": "module",
   "scripts": {
-    "dev": "firebase emulators:exec --ui \"bunx --bun vite\"",
+    "dev": "firebase --config firebase/firebase.json emulators:exec --ui \"bunx --bun vite\"",
     "build": "bunx --bun vite build",
     "lint": "oxlint",
     "format": "prettier --write ./source",
     "preview": "vite preview",
-    "serve": "firebase hosting:channel:deploy preview"
+    "serve": "firebase --config firebase/firebase.json hosting:channel:deploy preview"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",

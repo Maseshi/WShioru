@@ -36,7 +36,7 @@ git clone https://github.com/Maseshi/WShioru.git
 cd WShioru
 npm install
 ```
-- Select a Firebase project with `firebase use --add`, or pass a project to the Firebase CLI. Configure the Realtime Database and App Check for the project.
+- Select a Firebase project with `firebase --config firebase/firebase.json use --add`, or pass a project to the Firebase CLI. Configure the Realtime Database and App Check for the project.
 - Copy `.env.example` to `.env.local` and fill in the Firebase, reCAPTCHA and API values. `VITE_API_URL` must point to the separately running Shioru API.
 - Run `npm run dev` to start Vite through the Firebase emulators. In development, the website connects its Realtime Database client to the emulator on port 9000; the API must be started separately.
 - Run `npm run build` for a production build, `npm run preview` to preview it, or `npm run lint` to run Oxlint. `npm run serve` deploys a Firebase Hosting preview channel.
@@ -49,7 +49,7 @@ The chat editor listens to the bot's `information/features` status in Realtime D
 
 The cookie notice allows users to accept or reject optional Analytics and Performance collection. Cookie settings can be changed later; these services start in production only after consent. Policy documents are stored in `source/assets/documents/` for English and Thai. The build generates a sitemap, and `public/llms.txt` supplies the site's LLM guidance.
 
-The `database.rules.json` file is a copy of the shared Realtime Database rules. Keep it in sync with the bot repository's rules and deploy the applicable rules to the Firebase project when they change.
+Firebase configuration and the website's copy of the shared Realtime Database rules are in `firebase/`. Keep `firebase/database.rules.json` in sync with the bot repository's rules and deploy the applicable rules to the Firebase project when they change. Hosting workflows use `firebase/` as their entry point and publish the root `dist/` build directory.
 
 ## ⚠️ Found a Problem
 
