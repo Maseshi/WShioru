@@ -1,0 +1,10 @@
+{
+  "entries": [],
+  "metadata": {
+    "name": "Shioru",
+    "description": "A Discord bot assistant for server management, music, moderation, notifications, and chat.",
+    "website": "https://shiorus.web.app/",
+    "documentation": "https://shiorus.web.app/llms.txt",
+    "source": "https://github.com/Maseshi/Shioru"
+  }
+}
