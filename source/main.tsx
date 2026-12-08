@@ -1,6 +1,8 @@
 import i18n from "i18next";
 import Backend from "i18next-http-backend";
 import LanguageDetector from "i18next-browser-languagedetector";
+import englishTranslation from "../public/locales/en-US/translation.json";
+import thaiTranslation from "../public/locales/th/translation.json";
 
 import { StrictMode, Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
@@ -65,6 +67,12 @@ i18n
   // for all options read: https://www.i18next.com/overview/configuration-options
   .init({
     fallbackLng: "en-US",
+    supportedLngs: ["en-US", "th"],
+    nonExplicitSupportedLngs: true,
+    resources: {
+      "en-US": { translation: englishTranslation },
+      th: { translation: thaiTranslation },
+    },
     debug: false,
 
     interpolation: {
@@ -97,90 +105,90 @@ if (import.meta.env.MODE === "production" && getApps().length <= 1) {
 
 export default function App() {
   return (
-    <Suspense
-      fallback={
-        <div
-          className="flex min-h-screen items-center justify-center"
-          role="status"
-        >
-          <span className="loading loading-spinner loading-lg text-primary" />
-          <span className="sr-only">Loading...</span>
-        </div>
-      }
-    >
-      <BrowserRouter useTransitions={false}>
-        <Routes>
-          {/* Public pages with Header + Footer */}
-          <Route path="/" element={<DefaultLayout />}>
-            <Route index element={<Home />} />
-            <Route path="home" element={<Home />} />
-            <Route
-              path="invite"
-              element={
-                <Navigate
-                  to="https://discord.com/oauth2/authorize?client_id=704706906505347183&permissions=8&scope=bot+applications.commands"
-                  replace
-                />
-              }
-            />
-            <Route path="terms-of-use" element={<TermsOfUse />} />
-            <Route path="privacy-policy" element={<PrivacyPolicy />} />
-            <Route path="cookie-policy" element={<CookiePolicy />} />
-            <Route path="*" element={<NoMatch />} />
-          </Route>
-
-          {/* Dashboard - wrapped in AuthProvider */}
+    <BrowserRouter useTransitions={false}>
+      <Routes>
+        {/* Public pages with Header + Footer */}
+        <Route path="/" element={<DefaultLayout />}>
+          <Route index element={<Home />} />
+          <Route path="home" element={<Home />} />
           <Route
+            path="invite"
             element={
+              <Navigate
+                to="https://discord.com/oauth2/authorize?client_id=704706906505347183&permissions=8&scope=bot+applications.commands"
+                replace
+              />
+            }
+          />
+          <Route path="terms-of-use" element={<TermsOfUse />} />
+          <Route path="privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="cookie-policy" element={<CookiePolicy />} />
+          <Route path="*" element={<NoMatch />} />
+        </Route>
+
+        {/* Dashboard - wrapped in AuthProvider */}
+        <Route
+          element={
+            <Suspense
+              fallback={
+                <div
+                  className="flex min-h-screen items-center justify-center"
+                  role="status"
+                >
+                  <span className="loading loading-spinner loading-lg text-primary" />
+                  <span className="sr-only">Loading...</span>
+                </div>
+              }
+            >
               <AuthProvider>
                 <Outlet />
               </AuthProvider>
-            }
-          >
-            <Route path="dashboard" element={<Dashboard />} />
-            <Route path="dashboard/admin">
-              <Route index element={<Admin />} />
-              <Route path="statistics" element={<Admin />} />
-              <Route path="chat" element={<Admin />} />
-              <Route path="guilds" element={<Admin />} />
-              <Route path="guilds/:guildId" element={<Admin />} />
-              <Route path="guilds/:guildId/chat" element={<Admin />} />
-              <Route
-                path="guilds/:guildId/details/:section"
-                element={<Admin />}
-              />
-              <Route
-                path="guilds/:guildId/settings/:section"
-                element={<Admin />}
-              />
-              <Route path="guilds/:guildId/leaderboard" element={<Admin />} />
-              <Route path="users" element={<Admin />} />
-              <Route path="users/:userId" element={<Admin />} />
-              <Route path="users/:userId/settings" element={<Admin />} />
-              <Route
-                path="leaderboards"
-                element={<Navigate to="/dashboard/admin/guilds" replace />}
-              />
-              <Route path="issues" element={<Admin />} />
-              <Route path="issues/:type/:issueId" element={<Admin />} />
-              <Route path="access" element={<Admin />} />
-              <Route path="audit-logs" element={<Admin />} />
-            </Route>
-            <Route path="dashboard/:guildId" element={<DashboardLayout />}>
-              <Route index element={<GuildOverview />} />
-              <Route path="language" element={<LanguageSettings />} />
-              <Route path="djs" element={<DjsSettings />} />
-              <Route path="notification" element={<NotificationSettings />} />
-              <Route path="antibot" element={<AntibotSettings />} />
-              <Route path="leaderboard" element={<Leaderboard />} />
-              <Route path="captcha" element={<CaptchaSettings />} />
-              <Route path="chat" element={<ChatSettings />} />
-            </Route>
+            </Suspense>
+          }
+        >
+          <Route path="dashboard" element={<Dashboard />} />
+          <Route path="dashboard/admin">
+            <Route index element={<Admin />} />
+            <Route path="statistics" element={<Admin />} />
+            <Route path="chat" element={<Admin />} />
+            <Route path="guilds" element={<Admin />} />
+            <Route path="guilds/:guildId" element={<Admin />} />
+            <Route path="guilds/:guildId/chat" element={<Admin />} />
+            <Route
+              path="guilds/:guildId/details/:section"
+              element={<Admin />}
+            />
+            <Route
+              path="guilds/:guildId/settings/:section"
+              element={<Admin />}
+            />
+            <Route path="guilds/:guildId/leaderboard" element={<Admin />} />
+            <Route path="users" element={<Admin />} />
+            <Route path="users/:userId" element={<Admin />} />
+            <Route path="users/:userId/settings" element={<Admin />} />
+            <Route
+              path="leaderboards"
+              element={<Navigate to="/dashboard/admin/guilds" replace />}
+            />
+            <Route path="issues" element={<Admin />} />
+            <Route path="issues/:type/:issueId" element={<Admin />} />
+            <Route path="access" element={<Admin />} />
+            <Route path="audit-logs" element={<Admin />} />
           </Route>
-        </Routes>
-        <Cookies />
-      </BrowserRouter>
-    </Suspense>
+          <Route path="dashboard/:guildId" element={<DashboardLayout />}>
+            <Route index element={<GuildOverview />} />
+            <Route path="language" element={<LanguageSettings />} />
+            <Route path="djs" element={<DjsSettings />} />
+            <Route path="notification" element={<NotificationSettings />} />
+            <Route path="antibot" element={<AntibotSettings />} />
+            <Route path="leaderboard" element={<Leaderboard />} />
+            <Route path="captcha" element={<CaptchaSettings />} />
+            <Route path="chat" element={<ChatSettings />} />
+          </Route>
+        </Route>
+      </Routes>
+      <Cookies />
+    </BrowserRouter>
   );
 }
 
